@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_open_file"
+        android:icon="@drawable/ic_menu_file"
+        android:title="打开文件"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_open_folder"
+        android:icon="@drawable/ic_menu_folder"
+        android:title="浏览目录"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_tags"
+        android:icon="@drawable/ic_menu_folder"
+        android:title="标签面板"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_graph"
+        android:icon="@drawable/ic_menu_theme"
+        android:title="知识图谱"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_scan"
+        android:icon="@drawable/ic_menu_folder"
+        android:title="扫描仓库"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_theme"
+        android:icon="@drawable/ic_menu_theme"
+        android:title="切换深色模式"
+        app:showAsAction="never" />
+</menu>

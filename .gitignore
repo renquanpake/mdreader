@@ -1,0 +1,27 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# Android
+/**/build/
+/**/buildProducer.txt
+/**/generated/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# IDE
+.idea/
+*.iml
+*.iws
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Locales
+(x86,x64,arm64)/**/buildProducer.txt
+-/**/buildProducer.txt
