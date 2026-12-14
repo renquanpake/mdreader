@@ -25,3 +25,6 @@ Thumbs.db
 # Locales
 (x86,x64,arm64)/**/buildProducer.txt
 -/**/buildProducer.txt
+
+# Local Android SDK path
+local.properties

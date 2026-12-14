@@ -66,4 +66,4 @@ tests\         jsdom / Playwright / 宿主黑盒
 
 ## 许可
 
-私有项目，未授权请勿分发。
+个人项目，未授权请勿分发。第三方组件许可见 [THIRD_PARTY.md](THIRD_PARTY.md)。
