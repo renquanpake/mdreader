@@ -1,0 +1,21 @@
+# 构建产物
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+
+# 测试产物
+tests/out/
+tests/reports/
+
+# 日志与临时
+*.log
+*.tmp
+.tmp-*
+npm-debug.log*
+
+# 系统
+Thumbs.db
+desktop.ini

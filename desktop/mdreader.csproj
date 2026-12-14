@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>mdreader</AssemblyName>
+    <RootNamespace>mdreader</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Version>0.1.0</Version>
+    <!-- 不要把引用程序集的 xml 文档拷进输出/dist（WebView2 那几个 xml 有 1.2MB，纯噪音） -->
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+    <!-- WebView2 包会顺带引 WPF 的 WindowsBase，WinForms 项目里报 MSB3277 噪音，压掉 -->
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="assets\**" />
+    <!-- ExcludeFromSingleFile 必须为 true：否则 PublishSingleFile 会把大文件（mermaid 3.2MB / cm.js 1.1MB）
+         打进 exe 内部，运行时它们不在 assets\ 目录，WebView2 虚拟主机找不到 → 编辑器降级、预览出原文。 -->
+    <Content Include="assets\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
+</Project>

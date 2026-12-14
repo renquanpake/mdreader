@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta id="meta-theme-color" name="theme-color" content="#f7f8f9" />
+<title>mdreader</title>
+<script>
+  /* 首帧前定主题，避免闪白（宿主 config 稍后会覆盖一次） */
+  (function () {
+    try {
+      var cached = localStorage.getItem('mdreader.theme');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme =
+        cached === 'dark' || cached === 'light' ? cached : (dark ? 'dark' : 'light');
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
+    }
+  })();
+</script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#preview-host">跳到正文</a>
+
+<div id="app">
+
+  <aside id="sidebar" aria-label="侧栏">
+    <div id="sidebar-tabs" role="tablist" aria-label="侧栏视图">
+      <button class="stab is-active" data-tab="tree" role="tab" aria-selected="true" aria-controls="sidebar-body">文件</button>
+      <button class="stab" data-tab="search" role="tab" aria-selected="false" aria-controls="sidebar-body">搜索</button>
+      <button class="stab" data-tab="tags" role="tab" aria-selected="false" aria-controls="sidebar-body">标签</button>
+    </div>
+    <div id="sidebar-body" role="tabpanel" aria-label="侧栏内容"></div>
+  </aside>
+
+  <div id="sidebar-resizer" role="separator" aria-orientation="vertical"
+       aria-label="调整侧栏宽度" tabindex="0" title="拖动调整侧栏宽度（Ctrl+B 收起）"></div>
+
+  <main id="main">
+    <span class="visually-hidden">mdreader — Markdown 笔记阅读器</span>
+
+    <div id="topbar">
+      <span id="vault-name" class="vault-name" title="mdreader">
+        <span class="vault-glyph" aria-hidden="true">▤</span><span class="vault-text">mdreader</span>
+      </span>
+      <span id="vault-meta" class="vault-meta"></span>
+      <span class="topbar-spacer"></span>
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+      <div class="topbar-actions">
+        <span id="large-badge" class="badge badge-warn" hidden>大文件模式</span>
+        <button id="btn-writable" type="button" class="btn btn-writable"
+                aria-pressed="false" title="切换编辑权限">只读模式</button>
+        <button id="btn-sidebar" type="button" class="btn btn-icon" aria-label="切换侧栏"
+                aria-expanded="true" aria-controls="sidebar" title="切换侧栏（Ctrl+B）">☰</button>
+        <button id="btn-theme" type="button" class="btn btn-icon" aria-label="切换主题"
+                title="切换主题（双击 = 跟随系统）">◐</button>
+        <button id="btn-more" type="button" class="btn btn-icon btn-more" aria-label="更多操作"
+                aria-haspopup="menu" aria-expanded="false" title="更多操作">⋯</button>
+      </div>
+    </div>
+
+    <div id="tabbar" role="tablist" aria-label="打开的文件"></div>
+
+    <div id="panes">
+      <div id="editor-host"></div>
+      <div id="pane-resizer" role="separator" aria-orientation="vertical"
+           aria-label="调整分栏宽度" tabindex="0" title="拖动调整分栏（Ctrl+\\ 折叠预览）"></div>
+      <div id="preview-host" role="tabpanel" aria-label="预览" tabindex="-1"></div>
+    </div>
+
+    <div id="backlinks" data-collapsed="true"></div>
+  </main>
+
+</div>
+
+<div id="drop-veil" hidden aria-hidden="true"><span>松开打开 · 只接受同一个文件夹里的 .md</span></div>
+
+<div id="palette-layer" hidden>
+  <div class="palette" role="dialog" aria-modal="true" aria-label="命令面板">
+    <div class="palette-head">
+      <span class="palette-prompt" aria-hidden="true">›</span>
+      <input id="palette-input" class="palette-input" type="text" role="combobox"
+             aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
+             aria-label="搜索笔记或命令" placeholder="搜索笔记，或输入命令…"
+             autocomplete="off" spellcheck="false" />
+      <button id="palette-close" class="palette-close" type="button" aria-label="关闭命令面板">×</button>
+    </div>
+    <div id="palette-list" class="palette-list" role="listbox" aria-label="命令与文件"></div>
+    <div class="palette-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+
+<div id="settings-layer" hidden>
+  <div class="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="settings-head">
+      <h2 id="settings-title" class="settings-title">设置</h2>
+      <button id="settings-close" class="modal-close" type="button" aria-label="关闭设置">×</button>
+    </div>
+    <div class="settings-body">
+      <fieldset class="set-field">
+        <legend class="set-legend">主题</legend>
+        <div class="set-radios">
+          <label class="set-radio"><input type="radio" name="set-theme" value="auto" /> 跟随系统</label>
+          <label class="set-radio"><input type="radio" name="set-theme" value="dark" /> 深色</label>
+          <label class="set-radio"><input type="radio" name="set-theme" value="light" /> 浅色</label>
+        </div>
+      </fieldset>
+
+      <div class="set-field">
+        <label class="set-label" for="set-font"><span>正文字号</span><span class="set-value"><output id="set-font-out" for="set-font">16</output> px</span></label>
+        <input id="set-font" class="set-range" type="range" min="14" max="20" step="1" value="16" />
+      </div>
+
+      <div class="set-field">
+        <label class="set-label" for="set-measure"><span>行宽</span><span class="set-value"><output id="set-measure-out" for="set-measure">720</output> px</span></label>
+        <input id="set-measure" class="set-range" type="range" min="600" max="1000" step="20" value="720" />
+      </div>
+
+      <div class="set-field">
+        <label class="set-check"><input id="set-sidebar" type="checkbox" checked /> 显示侧栏</label>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <button id="settings-reset" class="btn" type="button">恢复默认</button>
+      <button id="settings-done" class="btn btn-accent" type="button">完成</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-layer" hidden></div>
+
+<!-- vendor：不存在时静默降级，不阻塞后续脚本
+     codemirror(cm.js 1.16MB) 与 editor.js 不在这里 eager 加载：
+     app.js 在真正需要编辑器时按顺序注入 cm.js → editor.js（editor.js 解析时就取 window.CM） -->
+<script src="vendor/markdown-it.min.js" onerror="console.warn('[mdreader] 缺少 vendor/markdown-it.min.js')"></script>
+<script src="vendor/highlight.min.js" onerror="console.warn('[mdreader] 缺少 vendor/highlight.min.js')"></script>
+<script src="vendor/katex.min.js" onerror="console.warn('[mdreader] 缺少 vendor/katex.min.js')"></script>
+<script src="preview.js" onerror="console.warn('[mdreader] 缺少 preview.js（预览降级为纯文本）')"></script>
+<script src="app.js"></script>
+</body>
+</html>
